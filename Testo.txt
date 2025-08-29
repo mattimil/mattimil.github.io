@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Felpe Tracker 💸 — index.html</title>
+<style>
+  :root{
+    --bg:#0f1221;
+    --card:#171a2b;
+    --muted:#8b90a7;
+    --accent:#22d39a;
+    --accent-2:#7cf2d0;
+    --danger:#ff6b6b;
+    --warning:#ffd166;
+    --text:#e9ecf8;
+    --ring: 0 0 0 3px rgba(124,242,208,.2);
+    --br:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    background: radial-gradient(1200px 800px at 80% -200px, #1b1f38 0%, #0f1221 60%, #0f1221 100%);
+    color:var(--text);
+    line-height:1.45;
+  }
+  header{
+    padding:22px clamp(16px, 3vw, 28px);
+    display:flex; gap:16px; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:5; backdrop-filter: blur(6px);
+    background: linear-gradient(180deg, rgba(15,18,33,.85) 0%, rgba(15,18,33,.55) 100%);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .title{
+    display:flex; align-items:center; gap:12px; font-weight:700; letter-spacing:.2px
+  }
+  .title .logo{
+    width:40px; height:40px; border-radius:10px; display:grid; place-items:center;
+    background: radial-gradient(100% 100% at 50% 0%, #2ae9ae 0%, #0fb77f 60%, #089868 100%);
+    box-shadow: 0 10px 30px rgba(34,211,154,.35), inset 0 0 30px rgba(0,0,0,.2);
+    font-size:22px;
+  }
+  main{padding: clamp(16px, 3vw, 28px); display:grid; gap:24px; max-width:1080px; margin:0 auto;}
+  .cards{display:grid; gap:16px; grid-template-columns: repeat(12, 1fr)}
+  .card{
+    grid-column: span 12;
+    background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius: var(--br);
+    padding:18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  @media (min-width:720px){
+    .card.col-6{grid-column: span 6}
+    .card.col-4{grid-column: span 4}
+    .card.col-8{grid-column: span 8}
+  }
+  h2{margin:0 0 8px 0; font-size: clamp(18px, 2.2vw, 22px)}
+  p.muted, small.muted{color:var(--muted); margin:6px 0 0 0}
+  .grid{display:grid; gap:12px}
+  .grid.cols-2{grid-template-columns: repeat(2,1fr)}
+  .grid.cols-3{grid-template-columns: repeat(3,1fr)}
+  .grid.cols-6{grid-template-columns: repeat(6,1fr)}
+  @media (max-width:720px){
+    .grid.cols-2,.grid.cols-3,.grid.cols-6{grid-template-columns: 1fr}
+  }
+  .stat{
+    background: var(--card);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:12px;
+    padding:14px;
+  }
+  .stat .k{color:var(--muted); font-size:12px}
+  .stat .v{font-weight:700; font-size:20px; margin-top:4px}
+  .inventory{
+    display:grid; gap:12px; grid-template-columns: repeat(3,1fr);
+  }
+  @media (max-width:720px){.inventory{grid-template-columns: 1fr}}
+  .colorCard{
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:14px; padding:14px;
+    background:
+      radial-gradient(200px 100px at 100% -20%, rgba(124,242,208,.06), transparent 60%),
+      var(--card);
+  }
+  .chip{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius: 999px;
+    border:1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); font-size:13px}
+  .dot{width:10px; height:10px; border-radius:50%}
+  .dot.white{background:#e6e7eb; box-shadow: 0 0 0 2px #cfd1d9 inset}
+  .dot.black{background:#121212; box-shadow: 0 0 0 2px #000 inset}
+  .dot.blue{background:#1747ff; box-shadow: 0 0 0 2px #0d2aa1 inset}
+  .sizes{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap}
+  .sz{padding:8px 10px; background: rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08);
+    border-radius:10px; display:flex; align-items:center; gap:8px}
+  .count{font-weight:700}
+  label{font-size:13px; color:var(--muted)}
+  input[type="number"], input[type="text"]{
+    width:100%; padding:12px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.14);
+    background: rgba(10,12,22,.6); color:var(--text); outline:none;
+  }
+  input[type="number"]:focus, input[type="text"]:focus{box-shadow: var(--ring); border-color:var(--accent)}
+  button{
+    all:unset; display:inline-flex; align-items:center; gap:10px; padding:12px 16px; border-radius:12px;
+    cursor:pointer; font-weight:700; background: linear-gradient(180deg, #2ae9ae, #18c892);
+    color:#08261c; box-shadow: 0 12px 30px rgba(34,211,154,.35);
+  }
+  button.secondary{
+    background: linear-gradient(180deg, #2b2f49, #1c2038);
+    color:var(--text); border:1px solid rgba(255,255,255,.1);
+    box-shadow:none; font-weight:600;
+  }
+  button.danger{
+    background: linear-gradient(180deg, #ff8f8f, #ff6b6b);
+    color:#3b0b0b; box-shadow: 0 12px 30px rgba(255,107,107,.25);
+  }
+  .actions{display:flex; gap:10px; flex-wrap:wrap}
+  .qtyGrid{display:grid; gap:10px; grid-template-columns: repeat(6,1fr)}
+  @media (max-width:860px){.qtyGrid{grid-template-columns: repeat(3,1fr)}}
+  @media (max-width:520px){.qtyGrid{grid-template-columns: repeat(2,1fr)}}
+  .qtyItem{
+    border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px; background: rgba(255,255,255,.02)
+  }
+  .qtyItem .hdr{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px}
+  .qtyItem .hdr .name{font-weight:700}
+  .qtyItem small{color:var(--muted)}
+  .history{display:grid; gap:10px}
+  .entry{
+    border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+    display:grid; gap:6px
+  }
+  .entry.cancelled{opacity:.65}
+  .entry .top{display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+  .pill{font-size:12px; padding:6px 10px; border-radius:999px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12)}
+  .money{color:#08261c; background: linear-gradient(180deg, #7cf2d0, #22d39a); border:none}
+  .warn{background: linear-gradient(180deg, #ffe59a, #ffd166); color:#3b2b00}
+  .error{background: linear-gradient(180deg, #ffb3b3, #ff6b6b); color:#3b0b0b}
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace}
+  footer{padding: 12px 18px; text-align:center; color:var(--muted); font-size:12px}
+  /* Coin/Bill rain */
+  .rainBox{pointer-events:none; position:fixed; left:0; right:0; top:0; bottom:0; overflow:hidden; z-index:9999}
+  .coin{
+    position:absolute; top:-40px; font-size: clamp(20px, 3vw, 28px);
+    animation: drop linear forwards;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 8px 6px rgba(0,0,0,.3));
+  }
+  @keyframes drop{
+    0%{ transform: translateY(-60px) rotate(0deg); opacity:0}
+    5%{opacity:1}
+    100%{ transform: translateY(110vh) rotate(540deg); opacity:.9}
+  }
+  .toast{
+    position: fixed; bottom:18px; left:50%; transform: translateX(-50%);
+    background: #111526; border:1px solid rgba(255,255,255,.14); color:var(--text);
+    padding:10px 14px; border-radius:10px; z-index:10000;
+    box-shadow: 0 20px 40px rgba(0,0,0,.4)
+  }
+  a.inline{color:var(--accent-2); text-decoration:none; border-bottom:1px dotted rgba(124,242,208,.5)}
+</style>
+</head>
+<body>
+  <div class="rainBox" id="rainBox" aria-hidden="true"></div>
+
+  <header>
+    <div class="title">
+      <div class="logo">💸</div>
+      <div>
+        <div style="font-size:18px">Felpe Tracker</div>
+        <small class="muted">Inventario + Storico + Valori simbolici</small>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="btnExport" title="Scarica un backup JSON dei tuoi dati">⬇️ Esporta</button>
+      <button class="secondary" id="btnImport" title="Importa un backup JSON">⬆️ Importa</button>
+      <button class="danger" id="btnReset" title="Ripristina stato iniziale">♻️ Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sezione Valori -->
+    <section class="cards">
+      <div class="card col-6">
+        <h2>Valore simbolico totale (per 15 felpe)</h2>
+        <p class="muted">Imposta quanto “varrebbero” tutte le 15 felpe. Ogni movimento userà il <b>valore per pezzo</b> dell’istante in cui lo registri.</p>
+        <div class="grid cols-2" style="margin-top:10px">
+          <div>
+            <label for="totalValue">Valore totale (€)</label>
+            <input type="number" id="totalValue" inputmode="decimal" min="0" step="0.01" placeholder="es. 150,00" />
+          </div>
+          <div>
+            <div class="stat">
+              <div class="k">Valore per pezzo</div>
+              <div class="v" id="perPiece">€ 0,00</div>
+              <small class="muted">Calcolato come totale / 15</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col-6">
+        <h2>Statistiche</h2>
+        <div class="grid cols-3" style="margin-top:10px">
+          <div class="stat">
+            <div class="k">Pezzi rimasti</div>
+            <div class="v" id="piecesLeft">15</div>
+          </div>
+          <div class="stat">
+            <div class="k">Pezzi regalati</div>
+            <div class="v" id="piecesGifted">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Valore regalato</div>
+            <div class="v" id="valueGifted">€ 0,00</div>
+          </div>
+        </div>
+        <div class="grid cols-2" style="margin-top:10px">
+          <div class="stat">
+            <div class="k">Valore residuo</div>
+            <div class="v" id="valueLeft">€ 0,00</div>
+          </div>
+          <div class="stat">
+            <div class="k">Totale pezzi</div>
+            <div class="v">15</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inventario -->
+    <section class="card">
+      <h2>Inventario residuo</h2>
+      <p class="muted">Panoramica per colore e taglia (L, XL). Aggiornato in tempo reale.</p>
+      <div class="inventory" id="inventoryView">
+        <!-- Cards per colore generate via JS -->
+      </div>
+    </section>
+
+    <!-- Movimenti / Registra regalo -->
+    <section class="card">
+      <h2>Registra regalo</h2>
+      <p class="muted">Inserisci quante felpe regali per ciascuna combinazione colore/taglia. L’inventario verrà scalato e lo storico aggiornato.</p>
+      <div class="qtyGrid" id="qtyGrid">
+        <!-- Inputs quantità generati via JS -->
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button id="btnGift">🎁 Registra regalo</button>
+        <button class="secondary" id="btnClearQty">🧽 Azzera campi</button>
+      </div>
+      <small class="muted">Suggerimento: puoi lasciare vuoti (o 0) i campi che non ti servono.</small>
+    </section>
+
+    <!-- Storico -->
+    <section class="card">
+      <h2>Storico movimenti</h2>
+      <p class="muted">Ogni riga è un movimento. Puoi <b>annullare</b> o <b>ripristinare</b> un movimento. Il valore regalato di ciascun movimento usa il <b>valore per pezzo</b> registrato in quel momento.</p>
+      <div class="history" id="historyList">
+        <!-- Entries via JS -->
+      </div>
+    </section>
+  </main>
+
+  <footer>Made with 💚 — tutto in un solo file, dati salvati in LocalStorage.</footer>
+
+<script>
+/* ============================================================
+   Felpe Tracker 💸 — App in un unico file
+   Funziona aprendo questo HTML nel browser. Nessun backend.
+   Dati salvati automaticamente in LocalStorage.
+
+   Specifiche principali implementate:
+   - Inventario iniziale (15 pezzi: Bianco/Nero/Blu con L/XL)
+   - Visualizzazione inventario residuo
+   - Registrazione regali (anche multipli nello stesso movimento)
+   - Storico interattivo con annulla/ripristina
+   - Valore simbolico totale → per pezzo → residuo e regalato
+   - "Valore regalato" usa il valore per pezzo del momento del regalo
+   - Animazioni "pioggia di monete/banconote" ad ogni registrazione
+   ============================================================ */
+
+const LS_KEY = 'felpe-tracker-v1';
+
+const INITIAL_STATE = {
+  totalValue: 0,              // valore simbolico totale (per 15 pezzi)
+  inventory: {                // inventario residuo
+    Bianco: { L: 3, XL: 2 },
+    Nero:   { L: 3, XL: 2 },
+    Blu:    { L: 3, XL: 2 },
+  },
+  history: [],                // array di movimenti
+  nextId: 1
+};
+
+const COLORS = [
+  { key:'Bianco', dot:'white' },
+  { key:'Nero',   dot:'black' },
+  { key:'Blu',    dot:'blue'  },
+];
+const SIZES = ['L','XL'];
+const TOTAL_PIECES = 15;
+
+/* -------------------- Utilities -------------------- */
+const $ = sel => document.querySelector(sel);
+const el = (tag, attrs={}, children=[])=>{
+  const node = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)){
+    if (k === 'class') node.className = v;
+    else if (k === 'dataset') Object.assign(node.dataset, v);
+    else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined) node.setAttribute(k, v);
+  }
+  for (const c of (Array.isArray(children)?children:[children])){
+    if (c === null || c === undefined) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(c));
+  }
+  return node;
+};
+const fmtMoney = (n) => (Number(n)||0).toLocaleString('it-IT', {style:'currency', currency:'EUR'});
+const nowISO = ()=> new Date().toISOString();
+
+/* -------------------- State load/save -------------------- */
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return structuredClone(INITIAL_STATE);
+    const parsed = JSON.parse(raw);
+    // Migrazione semplice se mancano campi
+    if (!parsed.inventory) parsed.inventory = structuredClone(INITIAL_STATE.inventory);
+    if (!parsed.history) parsed.history = [];
+    if (typeof parsed.nextId !== 'number') parsed.nextId = 1;
+    if (typeof parsed.totalValue !== 'number') parsed.totalValue = 0;
+    return parsed;
+  }catch(e){
+    console.warn('LocalStorage danneggiato, ripristino stato iniziale', e);
+    return structuredClone(INITIAL_STATE);
+  }
+}
+function saveState(){
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+
+/* -------------------- Derived calculations -------------------- */
+function perPieceValue(){
+  const vv = Number(state.totalValue)||0;
+  return vv / TOTAL_PIECES;
+}
+function piecesLeft(){
+  let sum = 0;
+  for (const c of COLORS) for (const s of SIZES) sum += state.inventory[c.key][s];
+  return sum;
+}
+function piecesGifted(){ // calcolato come 15 - rimasti (coerente con annulla/ripristina)
+  return TOTAL_PIECES - piecesLeft();
+}
+function valueGifted(){ // somma dei movimenti attivi con perPiece al momento del regalo
+  let tot = 0;
+  for (const m of state.history){
+    if (!m.active) continue;
+    const q = m.items.reduce((a,b)=> a + b.qty, 0);
+    tot += q * m.perPieceAtTime;
+  }
+  return tot;
+}
+function valueLeft(){ // perPiece corrente * pezzi rimasti
+  return perPieceValue() * piecesLeft();
+}
+
+/* -------------------- Rendering -------------------- */
+function renderAll(){
+  // Valori
+  $('#totalValue').value = state.totalValue || '';
+  $('#perPiece').textContent = fmtMoney(perPieceValue());
+  $('#piecesLeft').textContent = piecesLeft();
+  $('#piecesGifted').textContent = piecesGifted();
+  $('#valueGifted').textContent = fmtMoney(valueGifted());
+  $('#valueLeft').textContent = fmtMoney(valueLeft());
+
+  // Inventario
+  renderInventory();
+
+  // Quantità (form)
+  renderQtyGrid();
+
+  // Storico
+  renderHistory();
+}
+
+function renderInventory(){
+  const box = $('#inventoryView');
+  box.innerHTML = '';
+  for (const c of COLORS){
+    const card = el('div', {class:'colorCard'},
+      [
+        el('div', {class:'chip'}, [el('span',{class:`dot ${c.dot}`}), c.key]),
+        el('div', {class:'sizes'},
+          SIZES.map(s=> el('div',{class:'sz'},[
+            el('span', {class:'mono'}, s),
+            el('span', {class:'muted'}, '•'),
+            el('span', {class:'count', id:`inv_${c.key}_${s}`}, state.inventory[c.key][s])
+          ]))
+        )
+      ]
+    );
+    box.append(card);
+  }
+}
+
+function renderQtyGrid(){
+  const g = $('#qtyGrid');
+  g.innerHTML = '';
+  for (const c of COLORS){
+    for (const s of SIZES){
+      const id = `qty_${c.key}_${s}`;
+      const max = state.inventory[c.key][s];
+      const item = el('div', {class:'qtyItem'}, [
+        el('div', {class:'hdr'}, [
+          el('div', {class:'name'}, `${c.key} ${s}`),
+          el('small',{class:'muted', id:`hint_${c.key}_${s}`}, `Disponibili: ${max}`)
+        ]),
+        el('input', {type:'number', min:'0', step:'1', max:String(max), id:id, placeholder:'0', inputmode:'numeric'})
+      ]);
+      g.append(item);
+    }
+  }
+}
+
+function renderHistory(){
+  const list = $('#historyList');
+  list.innerHTML = '';
+  if (state.history.length === 0){
+    list.append(el('div',{class:'muted'},'Ancora nessun movimento.'));
+    return;
+  }
+  // più recente in alto
+  const entries = [...state.history].sort((a,b)=> b.id - a.id);
+  for (const m of entries){
+    const qtyTotal = m.items.reduce((a,b)=> a + b.qty, 0);
+    const val = qtyTotal * m.perPieceAtTime;
+    const top = el('div', {class:'top'}, [
+      el('div', {}, [
+        el('span', {class:'pill money'}, `+ ${fmtMoney(val)}`),
+        ' ',
+        el('span', {class:'pill'}, `${qtyTotal} pz`),
+        ' ',
+        el('span', {class:'pill'}, `€/${m.perPieceAtTime.toFixed(2)}`),
+      ]),
+      el('div', {class:'actions'}, [
+        m.active
+          ? el('button', {class:'danger', onclick: ()=> undoMovement(m.id)}, '↩️ Annulla')
+          : el('button', {class:'secondary', onclick: ()=> redoMovement(m.id)}, '↺ Ripristina'),
+      ])
+    ]);
+    const meta = el('small', {class:'muted'},
+      `ID #${m.id} • ${new Date(m.ts).toLocaleString('it-IT')} • Valore/blocco fissato al momento del regalo`
+    );
+    const items = el('div', {}, m.items.map(x=> el('span',{class:'pill'}, `${x.color} ${x.size} × ${x.qty}`)));
+    const entry = el('div', {class:`entry ${m.active?'':'cancelled'}`}, [top, items, meta]);
+    list.append(entry);
+  }
+}
+
+/* -------------------- Interactions -------------------- */
+$('#totalValue').addEventListener('input', (e)=>{
+  const v = Number(String(e.target.value).replace(',','.'));
+  state.totalValue = isFinite(v) && v >= 0 ? v : 0;
+  saveState();
+  // Aggiorna soli derivati
+  $('#perPiece').textContent = fmtMoney(perPieceValue());
+  $('#valueLeft').textContent = fmtMoney(valueLeft());
+});
+
+$('#btnClearQty').addEventListener('click', ()=>{
+  for (const c of COLORS) for (const s of SIZES){
+    const inp = $(`#qty_${c.key}_${s}`);
+    if (inp) inp.value = '';
+  }
+});
+
+$('#btnGift').addEventListener('click', ()=>{
+  const selections = [];
+  for (const c of COLORS) for (const s of SIZES){
+    const id = `#qty_${c.key}_${s}`;
+    const inp = $(id);
+    if (!inp) continue;
+    const v = Number(inp.value);
+    if (!isFinite(v) || v <= 0) continue;
+    selections.push({color:c.key, size:s, qty: Math.floor(v)});
+  }
+  if (selections.length === 0){
+    toast('Inserisci almeno una quantità > 0.');
+    return;
+  }
+  // Validazione contro inventario
+  for (const sel of selections){
+    const avail = state.inventory[sel.color][sel.size];
+    if (sel.qty > avail){
+      toast(`Quantità eccessiva per ${sel.color} ${sel.size}. Disponibili: ${avail}`, 'error');
+      return;
+    }
+  }
+  // Applica movimento
+  const perPieceAtTime = perPieceValue();
+  const id = state.nextId++;
+  const movement = {
+    id, ts: nowISO(),
+    items: selections.map(x=> ({...x})),
+    perPieceAtTime,
+    active: true
+  };
+  // Scala inventario
+  for (const sel of selections){
+    state.inventory[sel.color][sel.size] -= sel.qty;
+  }
+  state.history.push(movement);
+  saveState();
+  // UI
+  coinRain();                  // animazione 💸
+  renderAll();
+  $('#btnClearQty').click();   // pulisci form
+  toast('Regalo registrato! 💸');
+});
+
+function undoMovement(id){
+  const m = state.history.find(x=> x.id === id);
+  if (!m || !m.active) return;
+  // ripristina quantità
+  for (const it of m.items){
+    state.inventory[it.color][it.size] += it.qty;
+  }
+  m.active = false;
+  saveState();
+  renderAll();
+  toast('Movimento annullato. ✅');
+}
+
+function redoMovement(id){
+  const m = state.history.find(x=> x.id === id);
+  if (!m || m.active) return;
+  // Verifica disponibilità
+  for (const it of m.items){
+    const avail = state.inventory[it.color][it.size];
+    if (it.qty > avail){
+      toast(`Impossibile ripristinare: mancano ${it.qty - avail} pz di ${it.color} ${it.size}.`, 'warn');
+      return;
+    }
+  }
+  // Applica di nuovo
+  for (const it of m.items){
+    state.inventory[it.color][it.size] -= it.qty;
+  }
+  m.active = true;
+  saveState();
+  renderAll();
+  toast('Movimento ripristinato. 🔁');
+}
+
+/* -------------------- Export / Import / Reset -------------------- */
+$('#btnExport').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = el('a',{href:url, download:`felpe-tracker-backup-${Date.now()}.json`});
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  toast('Backup esportato.');
+});
+
+$('#btnImport').addEventListener('click', ()=>{
+  const inp = el('input',{type:'file', accept:'application/json'});
+  inp.addEventListener('change', ()=>{
+    const file = inp.files[0];
+    if (!file){ inp.remove(); return; }
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const data = JSON.parse(reader.result);
+        // Semplice validazione minima
+        if (!data || typeof data !== 'object' || !data.inventory || !data.history){
+          throw new Error('Formato non valido');
+        }
+        state = {
+          totalValue: Number(data.totalValue)||0,
+          inventory: data.inventory,
+          history: Array.isArray(data.history)? data.history : [],
+          nextId: Number(data.nextId)|| (Array.isArray(data.history)? (Math.max(0,...data.history.map(h=>h.id||0))+1):1)
+        };
+        saveState(); renderAll();
+        toast('Backup importato. ✅');
+      }catch(e){
+        console.error(e);
+        toast('Errore di importazione: file non valido.','error');
+      }
+      inp.remove();
+    };
+    reader.readAsText(file);
+  });
+  inp.click();
+});
+
+$('#btnReset').addEventListener('click', ()=>{
+  const sure = confirm('Ripristinare lo stato iniziale? Questa azione cancella inventario e storico salvati.');
+  if (!sure) return;
+  state = structuredClone(INITIAL_STATE);
+  saveState(); renderAll();
+  toast('Ripristino completato.');
+});
+
+/* -------------------- Animazione pioggia di soldi 💸 -------------------- */
+function coinRain(count = 38){
+  const box = $('#rainBox');
+  const glyphs = ['💸','🪙','💰','💶'];
+  for (let i=0;i<count;i++){
+    const span = el('span',{class:'coin'});
+    span.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    const left = Math.random()*100;        // vw
+    const dur = 1.8 + Math.random()*1.8;   // 1.8s - 3.6s
+    const delay = Math.random()*0.35;      // 0 - .35s
+    const rot = (Math.random()*720 - 360);
+    span.style.left = `${left}vw`;
+    span.style.animationDuration = `${dur}s`;
+    span.style.animationDelay = `${delay}s`;
+    span.style.transform = `translateY(-60px) rotate(${rot}deg)`;
+    box.append(span);
+    setTimeout(()=> span.remove(), (dur+1)*1000);
+  }
+}
+
+/* -------------------- Toast helper -------------------- */
+let toastTimer = null;
+function toast(msg, kind){
+  const t = el('div',{class:`toast ${kind||''}`}, msg);
+  document.body.append(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.remove(), 2400);
+}
+
+/* -------------------- Bootstrap -------------------- */
+function bootstrap(){
+  // Prima render
+  renderAll();
+  // Aggiorna hint disponibili quando cambia l'inventario
+  const observer = new MutationObserver(()=>{
+    for (const c of COLORS) for (const s of SIZES){
+      const hint = $(`#hint_${c.key}_${s}`);
+      const avail = state.inventory[c.key][s];
+      if (hint) hint.textContent = `Disponibili: ${avail}`;
+      const invCell = $(`#inv_${c.key}_${s}`);
+      if (invCell) invCell.textContent = avail;
+      const inp = $(`#qty_${c.key}_${s}`);
+      if (inp){ inp.max = String(avail); if (Number(inp.value) > avail) inp.value = String(avail); }
+    }
+    // Derivati
+    $('#piecesLeft').textContent = piecesLeft();
+    $('#piecesGifted').textContent = piecesGifted();
+    $('#valueLeft').textContent = fmtMoney(valueLeft());
+    $('#valueGifted').textContent = fmtMoney(valueGifted());
+  });
+  observer.observe($('#inventoryView'), {childList:true, subtree:true, characterData:true});
+}
+bootstrap();
+</script>
+</body>
+</html>
